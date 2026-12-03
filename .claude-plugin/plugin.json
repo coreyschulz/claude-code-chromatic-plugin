@@ -1,0 +1,9 @@
+{
+  "name": "chromatic",
+  "description": "Make Game Boy Color games for the ModRetro Chromatic with Claude Code: set up the toolchain, generate GB Studio projects, build ROMs, run scripted emulator playtests, and write the rewritable cartridge.",
+  "author": { "name": "Corey Schulz" },
+  "homepage": "https://github.com/coreyschulz/claude-code-chromatic-plugin",
+  "repository": "https://github.com/coreyschulz/claude-code-chromatic-plugin",
+  "license": "MIT",
+  "keywords": ["modretro", "chromatic", "game-boy", "gb-studio", "gbdk", "homebrew"]
+}

@@ -1,2 +1,167 @@
 # claude-code-chromatic-plugin
-An adaptation of the Codex plugin for ModRetro Chromatic
+
+A Claude Code plugin for making Game Boy Color games for the
+[ModRetro Chromatic](https://modretro.com/) and writing them to its rewritable
+cartridge. It is an adaptation of the "ModRetro Chromatic Plugin" for Codex,
+rebuilt as a single Claude Code skill with plain scripts.
+
+Unofficial. Not affiliated with ModRetro, OpenAI or Anthropic.
+
+<p>
+  <img src="docs/moongarden-title.png" width="320" alt="Moon Garden title screen">
+  <img src="docs/moongarden-garden.png" width="320" alt="Moon Garden, all three beds in bloom">
+</p>
+
+## What it does
+
+Ask Claude for a game and it will:
+
+1. **Set up the toolchain**: GB Studio 4.3.2's headless compiler, GBDK-2020
+   4.5.0, PyBoy 2.7.0 and ModRetro's `chromatic-cli` 1.2.1, all under
+   `~/.chromatic-dev`.
+2. **Write the game** as a native GB Studio project, generated from one Python
+   file (`make_game.py`) that draws the pixel art and declares scenes, actors,
+   triggers and scripts. The project opens unchanged in the GB Studio editor.
+3. **Build the ROM** and **playtest it** in a headless emulator: scripted
+   input, screenshots, and assertions on the game's variables, the player's
+   position and the current scene.
+4. **Put it on the handheld**: stream the ROM to the Chromatic's screen without
+   writing anything, or write it to the cartridge and verify it.
+
+## Install
+
+In Claude Code (2.1.275 or later):
+
+```
+/plugin install chromatic --marketplace coreyschulz/claude-code-chromatic-plugin
+```
+
+On older versions:
+
+```
+/plugin marketplace add coreyschulz/claude-code-chromatic-plugin
+/plugin install chromatic@chromatic-plugin
+```
+
+Or, without the plugin system, copy `skills/chromatic` into
+`~/.claude/skills/`.
+
+Requirements: macOS or Linux, Node 22+, git, Python 3.10 to 3.13. Developed and
+tested on macOS on Apple Silicon; the Linux paths in `setup.sh` are untested.
+The handheld is optional: everything up to the playtest runs without one.
+
+## Use
+
+```
+Set up the Chromatic plugin so I can create games, build ROMs, and run
+automated playtests. Check what's already installed and prepare what's missing.
+```
+
+```
+Create a new GB Studio project at ~/games/MoonGarden. Make a small exploration
+game where a gardener collects three seeds and plants them to unlock a gate.
+```
+
+```
+Flash it to the cartridge.
+```
+
+The first setup builds the GB Studio CLI from source and takes a few minutes.
+
+## The example
+
+[`skills/chromatic/examples/MoonGarden`](skills/chromatic/examples/MoonGarden)
+is the game the second prompt produced: a title screen, a garden with three
+seeds, three soil beds and a sealed gate, and an ending. The gardener is a
+pixel-art take on the Claude Code mascot. Its `playtest.steps` plays the whole
+game and checks 64 steps on the way.
+
+![Playtest contact sheet](docs/moongarden-playtest.png)
+
+To build it yourself, with `S=skills/chromatic/scripts`:
+
+```sh
+$S/setup.sh apply                          # once
+$S/generate.sh skills/chromatic/examples/MoonGarden
+$S/build.sh    skills/chromatic/examples/MoonGarden
+cd skills/chromatic/examples/MoonGarden
+~/.chromatic-dev/venv/bin/python ../../scripts/playtest.py build/rom/MoonGarden.gbc \
+    --steps playtest.steps --out build/playtest
+```
+
+## Scripts
+
+All in [`skills/chromatic/scripts`](skills/chromatic/scripts). Claude runs
+them; they also work by hand.
+
+| Script | Purpose |
+| --- | --- |
+| `setup.sh doctor` / `apply [parts]` | Report or install the toolchain |
+| `gbs.py` | Python library that writes a GB Studio project |
+| `generate.sh [project]` | Run a project's `make_game.py` |
+| `build.sh <project> [out.gbc]` | Compile the project to a ROM |
+| `playtest.py <rom> STEP...` | Scripted headless playtest with screenshots |
+| `chromatic.mjs info/devices/detect/play/flash/reset` | ROM facts and handheld actions |
+| `updater_flash.py check/probe/write` | Second way to write the cartridge (below) |
+
+The skill's own instructions are in
+[`SKILL.md`](skills/chromatic/SKILL.md), with the authoring rules, the full
+GB Studio event list and the hardware notes under
+[`references/`](skills/chromatic/references).
+
+## Writing the cartridge
+
+Writing needs Developer Mode, which you activate yourself, once per computer,
+in ModRetro's Chromatic Firmware Updater app with the code that came with the
+handheld. The plugin never asks for or handles that code.
+
+`chromatic.mjs flash <rom> --confirm-erase` has two routes:
+
+- **cli**: ModRetro's `chromatic-cli write-homebrew`.
+- **updater**: `updater_flash.py`, which drives the Python library inside the
+  installed Chromatic Firmware Updater app, in the same order the app does
+  when you pick a homebrew ROM in its Cart Clinic. It checks Developer Mode
+  with ModRetro's service, refuses ROMs on ModRetro's list of released games,
+  writes, then reads the whole game back and compares it with the ROM.
+
+The default tries the CLI first. On at least one setup (an Anduril edition
+Chromatic on macOS 27) the CLI stops before erasing anything, with
+`flash.write_failed` in its `drawing` phase. `flash` then switches to the
+updater route and remembers the choice. The updater route is optional, macOS
+on Apple Silicon only, and set up with `setup.sh apply updater`; it needs the
+Firmware Updater app installed and closed. It was built against app v1.7.5 and
+depends on that app's internals, so an app update can break it.
+[`references/hardware.md`](skills/chromatic/references/hardware.md) has the
+details.
+
+Flashing replaces whatever is on the cartridge, and nothing can be backed up
+first. Only flash games you made.
+
+## What gets downloaded
+
+Nothing third-party is stored in this repository. `setup.sh` downloads, into
+`~/.chromatic-dev`:
+
+- [GBDK-2020](https://github.com/gbdk-2020/gbdk-2020) 4.5.0 from its GitHub
+  release (checksum verified);
+- [GB Studio](https://github.com/chrismaltby/gb-studio) at the v4.3.2 commit,
+  built locally into its headless CLI;
+- [PyBoy](https://github.com/Baekalfen/PyBoy) 2.7.0 and Pillow from PyPI;
+- [`@modretro/chromatic-cli`](https://www.npmjs.com/package/@modretro/chromatic-cli)
+  1.2.1 from npm (ModRetro's closed-source tool);
+- for the optional updater route, a standalone Python 3.10 from
+  [python-build-standalone](https://github.com/astral-sh/python-build-standalone)
+  (checksum verified) and `pyinstxtractor-ng`, used to unpack the library from
+  your own installed copy of the Firmware Updater app.
+
+Each of those has its own licence.
+
+## Credits
+
+The Codex plugin this adapts is by ModRetro and OpenAI. The community port
+[lixiaolin94/modretro-chromatic-claude](https://github.com/lixiaolin94/modretro-chromatic-claude)
+was a useful reference for how that plugin drives its tools.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

@@ -1,0 +1,14 @@
+build/
+cache/
+
+*.bak
+*.sav
+*.icloud
+
+user_settings.gbsres
+
+# Written by make_game.py (run scripts/generate.sh); only the generator is kept in git.
+project.gbsproj
+project/
+assets/
+plugins/

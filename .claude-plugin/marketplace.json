@@ -1,0 +1,12 @@
+{
+  "name": "chromatic-plugin",
+  "description": "Game Boy Color development for the ModRetro Chromatic, as a Claude Code skill.",
+  "owner": { "name": "Corey Schulz" },
+  "plugins": [
+    {
+      "name": "chromatic",
+      "source": "./",
+      "description": "Make, build, playtest and flash Game Boy Color games for the ModRetro Chromatic."
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+# Full playthrough of Moon Garden: title -> three seeds -> three beds -> gate -> ending.
+# Run (S = the skill's scripts folder):
+#   ~/.chromatic-dev/venv/bin/python $S/playtest.py \
+#        build/rom/MoonGarden.gbc --steps playtest.steps --out build/playtest
+wait 120
+shot 01-title
+expect scene == title
+press start
+wait 90
+expect scene == garden
+shot 02-intro
+talk
+expect intro_seen == 1
+expect x == 20
+expect y == 29
+shot 03-start
+
+# Seed 2, just north of the bottom-left corner of the pond path
+walk left 10
+walk up 1
+shot 04-seed
+talk
+expect found_seed_2 == 1
+expect seeds_carried == 1
+
+# Seed 3, far east
+walk right 26
+walk up 1
+talk
+expect found_seed_3 == 1
+expect seeds_carried == 2
+
+# North along the east edge, then west along the top lawn
+walk up 20
+walk left 18
+# The gate is still sealed
+walk up 4
+expect y == 9
+shot 05-gate-sealed
+talk
+expect gate_open == 0
+
+# Seed 1, north-west
+walk left 14
+walk down 1
+talk
+expect found_seed_1 == 1
+expect seeds_carried == 3
+
+# Plant in the three beds
+walk right 20
+walk down 1
+shot 06-bed
+talk
+expect seeds_planted == 1
+expect seeds_carried == 2
+shot 07-first-bloom
+walk right 4
+walk down 1
+talk
+expect seeds_planted == 2
+walk right 4
+walk down 1
+talk
+expect seeds_planted == 3
+expect seeds_carried == 0
+expect gate_open == 1
+shot 08-all-bloom
+
+# Through the gate
+walk left 14
+shot 09-gate-open
+walk up 6
+wait 90
+expect scene == ending
+shot 10-ending
+talk
+wait 120
+expect scene == title
+expect seeds_planted == 0
+shot 11-back-to-title
