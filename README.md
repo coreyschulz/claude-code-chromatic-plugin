@@ -173,9 +173,7 @@ Each of those has its own licence.
 
 ## Credits
 
-The Codex plugin this adapts is by ModRetro and OpenAI. The community port
-[lixiaolin94/modretro-chromatic-claude](https://github.com/lixiaolin94/modretro-chromatic-claude)
-was a useful reference for how that plugin drives its tools.
+The Codex plugin this adapts is by ModRetro and OpenAI.
 
 ## Licence
 
