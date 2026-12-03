@@ -6,8 +6,13 @@ and triggers) and `assets/**` (PNGs plus a `.gbsres` beside each). The game
 lives in one generator script, conventionally `<project>/make_game.py`.
 [`examples/MoonGarden/make_game.py`](../examples/MoonGarden/make_game.py) is a
 complete worked game (title, play scene, ending, with its `playtest.steps`);
-read it before writing a first generator. This page is the API and the rules
-the hardware and engine impose.
+read it before writing a first generator.
+[`examples/ClaudeAlbum`](../examples/ClaudeAlbum) is a larger one, a visual
+novel, and shows what this page does not cover: 48x96 portraits with a palette
+per 8x16 cell, painted backgrounds with hand-assigned palettes, a custom
+variable-width font, music written from Python, and a playtest that walks
+every branch. Its README says where each of those lives. This page is the API
+and the rules the hardware and engine impose.
 
 ## Skeleton
 
@@ -126,6 +131,8 @@ with `actor_set_frame(n)`. Give each frame its own palette slot with
 `sfx("beep", pitch=1..8)`, `sfx("tone", frequency=Hz, duration=s)` and
 `sfx("crash")` need no assets. Music needs a `.uge` file in `assets/music`
 with a `.gbsres` beside it, then `ev("EVENT_MUSIC_PLAY", musicId=<its id>)`.
+`examples/ClaudeAlbum/music.py` writes `.uge` files from note data, and its
+`make_game.py` registers them.
 
 ## Everything else
 

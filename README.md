@@ -8,8 +8,12 @@ rebuilt as a single Claude Code skill with plain scripts.
 Unofficial. Not affiliated with ModRetro, OpenAI or Anthropic.
 
 <p>
-  <img src="docs/moongarden-title.png" width="320" alt="Moon Garden title screen">
-  <img src="docs/moongarden-garden.png" width="320" alt="Moon Garden, all three beds in bloom">
+  <img src="docs/claudealbum-title.png" width="320" alt="Claude Album title screen: three figures under a street lamp in the snow">
+  <img src="docs/claudealbum-noelle.png" width="320" alt="Noelle in the practice room: She's lying! You were perfect.">
+</p>
+<p>
+  <img src="docs/claudealbum-platform.png" width="320" alt="Iris on the station platform at night: I was first.">
+  <img src="docs/claudealbum-last-train.png" width="320" alt="Two people holding each other on the platform as the last train leaves">
 </p>
 
 ## What it does
@@ -58,8 +62,9 @@ automated playtests. Check what's already installed and prepare what's missing.
 ```
 
 ```
-Create a new GB Studio project at ~/games/MoonGarden. Make a small exploration
-game where a gardener collects three seeds and plants them to unlock a gate.
+Make a visual novel called Claude Album at ~/games/ClaudeAlbum. A forlorn,
+tragic love story with a couple of choices: Claude has to choose between two
+heroines. Draw original sprites and write a soundtrack.
 ```
 
 ```
@@ -70,24 +75,34 @@ The first setup builds the GB Studio CLI from source and takes a few minutes.
 
 ## The example
 
-[`skills/chromatic/examples/MoonGarden`](skills/chromatic/examples/MoonGarden)
-is the game the second prompt produced: a title screen, a garden with three
-seeds, three soil beds and a sealed gate, and an ending. The gardener is a
-pixel-art take on the Claude Code mascot. Its `playtest.steps` plays the whole
-game and checks 64 steps on the way.
+[`skills/chromatic/examples/ClaudeAlbum`](skills/chromatic/examples/ClaudeAlbum)
+is the game a prompt like the second one produced: a short visual novel about
+one winter, three people and a band with one song. Three choices, four
+endings, 10-15 minutes a route. Everything in it is written in Python:
 
-![Playtest contact sheet](docs/moongarden-playtest.png)
+- two 48x96 portraits with five expressions each, and seven painted
+  backgrounds, drawn in code and fitted to the console's palette limits;
+- a five-piece soundtrack, composed as note data and written out as
+  hUGETracker files;
+- a variable-width dialogue font, with each heroine's name in her own colour;
+- `playthrough.py`, which plays all four routes in the emulator and checks the
+  scenes visited, the choices recorded and the ending reached.
+
+![Scenes from the playthrough](docs/claudealbum-playtest.png)
 
 To build it yourself, with `S=skills/chromatic/scripts`:
 
 ```sh
 $S/setup.sh apply                          # once
-$S/generate.sh skills/chromatic/examples/MoonGarden
-$S/build.sh    skills/chromatic/examples/MoonGarden
-cd skills/chromatic/examples/MoonGarden
-~/.chromatic-dev/venv/bin/python ../../scripts/playtest.py build/rom/MoonGarden.gbc \
-    --steps playtest.steps --out build/playtest
+$S/generate.sh skills/chromatic/examples/ClaudeAlbum
+$S/build.sh    skills/chromatic/examples/ClaudeAlbum
+~/.chromatic-dev/venv/bin/python skills/chromatic/examples/ClaudeAlbum/playthrough.py
 ```
+
+[`examples/MoonGarden`](skills/chromatic/examples/MoonGarden) is a smaller game
+in one file: a top-down garden with seeds to collect, beds to plant and a gate
+to open. It is the one to read first for the usual kind of game, with a player
+who walks around, actors, triggers and collisions.
 
 ## Scripts
 

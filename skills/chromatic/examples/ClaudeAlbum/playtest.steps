@@ -1,0 +1,20 @@
+# Smoke test: the title, the prologue, and the first lines of the festival scene.
+# Run from this folder:
+#   ~/.chromatic-dev/venv/bin/python ../../scripts/playtest.py build/rom/ClaudeAlbum.gbc \
+#       --steps playtest.steps --out build/playtest
+# The full game (all four routes, every choice) is played by playthrough.py.
+wait 150
+expect scene == title
+shot 01-title
+press start
+wait 120
+expect scene == prologue
+shot 02-prologue
+press a 8
+wait 200
+expect scene == festival
+shot 03-festival
+press a 4
+wait 60
+shot 04-iris
+expect ending == 0

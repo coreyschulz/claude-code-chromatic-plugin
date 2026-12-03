@@ -497,7 +497,12 @@ class Project:
             # half-made project that copying the template would overwrite.
             if any((self.root / part).exists() for part in ("project", "assets", "plugins")):
                 raise SystemExit(f"{self.root} has project files but no project.gbsproj; not overwriting")
+            # The template brings its own .gitignore; a project that already has one keeps it.
+            ignore = self.root / ".gitignore"
+            kept = ignore.read_text() if ignore.exists() else None
             shutil.copytree(TEMPLATE, self.root, dirs_exist_ok=True)
+            if kept is not None:
+                ignore.write_text(kept)
             # Drop the template's sample art; the game supplies its own.
             for stale in ("assets/backgrounds/placeholder.png", "assets/sprites/actor.png",
                           "assets/sprites/actor_animated.png", "assets/sprites/static.png"):
